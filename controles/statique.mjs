@@ -52,7 +52,7 @@ for (const { fichier, ligne, texte } of complet ? toutesLesLignes() : lignesAjou
   if (R.CADRATIN.test(texte) && !R.CADRATIN_LEGITIME.test(texte))
     constats.push({ fichier, ligne, regle: "Tiret cadratin", detail: "remplacer par une virgule, un deux-points ou une nouvelle phrase" });
   if (R.LOCALE.test(texte) && !/qualite-ignore/.test(texte))
-    constats.push({ fichier, ligne, regle: "Locale", detail: "'fr-CH' attendu (dates jj.mm.aaaa, milliers 1'000), pas 'fr', 'fr-FR' ni la locale du navigateur" });
+    constats.push({ fichier, ligne, regle: "Locale", detail: "'fr-CH' attendu (dates jj.mm.aaaa), pas 'fr', 'fr-FR' ni la locale du navigateur. Pour les nombres, un formateur suisse : 'fr-CH' seul donne 1 000 dans Chrome, pas 1'000" });
   if (R.DATE_BARRE.test(texte) && !R.PAGE_ANGLAISE.test(fichier) && !/qualite-ignore|https?:\/\//.test(texte))
     constats.push({ fichier, ligne, regle: "Date", detail: `« ${texte.match(R.DATE_BARRE)[0]} » : écrire jj.mm.aaaa` });
 }

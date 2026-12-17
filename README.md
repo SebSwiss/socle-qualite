@@ -9,7 +9,8 @@ Dépôt public : il ne contient que des règles génériques, aucun secret ni co
 |---|---|---|
 | Pas de tiret cadratin | oui | oui |
 | Dates en jj.mm.aaaa (pas de jj/mm/aaaa, pas d'AAAA-MM-JJ affiché) | oui | oui |
-| Locale `fr-CH` (pas `fr`, `fr-FR` ni locale du navigateur) : dates jj.mm.aaaa, milliers 1'000 | oui | non |
+| Locale `fr-CH` (pas `fr`, `fr-FR` ni locale du navigateur) | oui | non |
+| Milliers 1'000 (pas 1 000 : `fr-CH` seul donne une espace fine dans Chrome) | non | oui |
 | Pas de débordement horizontal ni de texte qui sort de son bouton | non | oui |
 | Cibles tactiles d'au moins 44 × 44 px (téléphone) | non | oui |
 

@@ -64,6 +64,7 @@ function controles(S) {
   const extraits = (re) => [...new Set((txt.match(new RegExp(".{0,25}(?:" + re + ").{0,25}", "g")) || []).map((s) => s.trim()))].slice(0, 4);
   out.cadratin = extraits("\u2014");
   out.datesIso = extraits(S.dateIso);
+  out.milliersEspace = extraits("\\d[\u202f\u00a0]\\d{3}(?![\\d.,])");
   out.datesBarre = /^fr/i.test(document.documentElement.lang || "fr") ? extraits(S.dateBarre) : [];
   return out;
 }
@@ -76,6 +77,7 @@ const REGLES = [
   ["cadratin", "Tiret cadratin affiché"],
   ["datesIso", "Date au format AAAA-MM-JJ affichée"],
   ["datesBarre", "Date au format jj/mm/aaaa affichée"],
+  ["milliersEspace", "Milliers séparés par une espace (1'000 attendu)"],
 ];
 
 const browser = await chromium.launch();
