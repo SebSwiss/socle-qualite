@@ -1,0 +1,12 @@
+{
+  "name": "socle-qualite",
+  "private": true,
+  "type": "module",
+  "description": "Contrôles d'interface communs aux sites de SebSwiss",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}

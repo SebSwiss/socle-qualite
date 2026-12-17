@@ -1,0 +1,48 @@
+# Contrôle d'interface dans un navigateur, sur les sites en ligne. Lancement à la main seulement
+# (Actions > Interface dans le navigateur > Run workflow). Dépôt public : minutes Actions gratuites.
+# Lecture seule : aucun envoi de formulaire, aucune connexion. Rapport dans le résumé du run.
+name: Interface dans le navigateur
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Site à contrôler
+        type: choice
+        default: tous
+        options: [tous, c-exec, tilka, vivreaberne, cordea, picmi, dashly, dashroom]
+      max:
+        description: Nombre de pages au plus par site
+        default: "40"
+permissions:
+  contents: read
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      sites: ${{ steps.l.outputs.sites }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        env: { SITE: "${{ inputs.site }}" }
+        run: |
+          if [ "$SITE" = tous ]; then echo "sites=$(node -p 'JSON.stringify(Object.keys(require("./sites.json")))')" >> "$GITHUB_OUTPUT"
+          else echo "sites=[\"$SITE\"]" >> "$GITHUB_OUTPUT"; fi
+  controle:
+    needs: liste
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        site: ${{ fromJSON(needs.liste.outputs.sites) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Contrôle de ${{ matrix.site }}
+        env: { MAX: "${{ inputs.max }}" }
+        run: node controles/navigateur.mjs --site "${{ matrix.site }}" --max "$MAX"

@@ -1,0 +1,30 @@
+name: Interface (socle-qualite)
+description: Tiret cadratin et formats de date dans le code nouveau. Sans navigateur, quelques secondes.
+inputs:
+  bloquant:
+    description: "true : la PR échoue s'il y a un constat. Par défaut, simple signalement."
+    default: "false"
+  exclure:
+    description: Expression régulière de chemins à ignorer en plus des exclusions communes.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Interface (tiret cadratin, dates)
+      shell: bash
+      env:
+        EVT: ${{ github.event_name }}
+        BASE_PR: ${{ github.event.pull_request.base.sha }}
+        AVANT: ${{ github.event.before }}
+        BLOQUANT: ${{ inputs.bloquant }}
+        EXCLURE: ${{ inputs.exclure }}
+      run: |
+        A=()
+        case "$EVT" in
+          pull_request) A=(--base "$BASE_PR") ;;
+          push) if [ -z "$AVANT" ] || [ "$AVANT" = 0000000000000000000000000000000000000000 ]; then echo "Nouvelle branche : rien à comparer."; exit 0; fi; A=(--base "$AVANT") ;;
+          *) A=(--complet) ;;
+        esac
+        [ "$BLOQUANT" = true ] && A+=(--bloquant)
+        [ -n "$EXCLURE" ] && A+=(--exclure "$EXCLURE")
+        node "$GITHUB_ACTION_PATH/../controles/statique.mjs" "${A[@]}"

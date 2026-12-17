@@ -1,0 +1,9 @@
+{
+  "c-exec": { "url": "https://c-exec.ch", "depot": "c-exec.ch" },
+  "tilka": { "url": "https://tilka.ch", "depot": "tilka.ch" },
+  "vivreaberne": { "url": "https://vivreaberne.ch", "depot": "vivreaberne.ch" },
+  "cordea": { "url": "https://cordea.ch", "depot": "cordea.ch" },
+  "picmi": { "url": "https://picmi.ch", "depot": "picmi.ch", "pages": ["/", "/app/", "/pro/", "/methode/", "/engagements/", "/conditions/", "/confidentialite/", "/mentions-legales/"] },
+  "dashly": { "url": "https://dashly.ch", "depot": "dashly.ch", "pages": ["/", "/etude-de-cas.html", "/demo-choix.html", "/confidentialite.html"] },
+  "dashroom": { "url": "https://dashroom.ch", "depot": "dashroom.ch", "pages": ["/"] }
+}
