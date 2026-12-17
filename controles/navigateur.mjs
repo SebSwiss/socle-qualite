@@ -5,9 +5,10 @@
 // Usage :
 //   node navigateur.mjs <url> [--pages /,/offres/,…] [--max 40] [--sortie rapport.md] [--bloquant]
 //   node navigateur.mjs --site c-exec            (adresse et pages lues dans sites.json)
+//   --moteur webkit : même contrôle avec WebKit, le moteur de Safari (chromium par défaut)
 // Sans --pages, les pages viennent du sitemap.xml du site (échantillon réparti si plus de --max).
 // Lecture seule : le navigateur bloque tout envoi (POST, PUT, PATCH, DELETE).
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as R from "./regles.mjs";
@@ -41,7 +42,7 @@ async function pages() {
 // Exécutée dans la page. S = seuils et règles sérialisées.
 function controles(S) {
   const out = {}, W = innerWidth;
-  const vis = (el) => { const r = el.getBoundingClientRect(), st = getComputedStyle(el); return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && !el.closest('[aria-hidden="true"]') && st.visibility !== "hidden" && st.display !== "none" && +st.opacity > 0.05; };
+  const vis = (el) => { const r = el.getBoundingClientRect(), st = getComputedStyle(el); return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && !el.closest('[aria-hidden="true"]') && !(el.closest("details:not([open])") && !el.closest("summary")) && st.visibility !== "hidden" && st.display !== "none" && +st.opacity > 0.05; };
   const sel = (el) => { let s = el.tagName.toLowerCase(); if (el.id) s += "#" + el.id; else if (el.classList.length) s += "." + [...el.classList].slice(0, 2).join("."); const t = (el.innerText || el.value || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 30); return t ? `${s} « ${t} »` : s; };
   const all = [...document.querySelectorAll("body *")].filter(vis);
   // 1. Débordement horizontal
@@ -80,7 +81,8 @@ const REGLES = [
   ["milliersEspace", "Milliers séparés par une espace (1'000 attendu)"],
 ];
 
-const browser = await chromium.launch();
+const MOTEUR = opt("--moteur") === "webkit" ? webkit : chromium; // 17.12.2026 : Safari = WebKit
+const browser = await MOTEUR.launch();
 const liste = await pages();
 const constats = []; // { page, taille, regle, details[] }
 for (const [taille, vp] of Object.entries(TAILLES)) {
@@ -113,7 +115,7 @@ for (const c of constats) for (const d of c.details) {
 const lignes = [...groupes.values()].sort((a, b) => b.pages.length - a.pages.length || a.regle.localeCompare(b.regle));
 const esc = (s) => String(s).replace(/\|/g, "\\|").replace(/\n/g, " ");
 const pagesTxt = (p) => (p.length > 3 ? `${p.length} pages (${p.slice(0, 2).map((x) => `\`${esc(x)}\``).join(", ")}…)` : p.map((x) => `\`${esc(x)}\``).join(", "));
-let md = `### Interface dans le navigateur : ${BASE}\n\n${liste.length} page(s) vue(s) sur téléphone (390 px, tactile) et ordinateur (1280 px). `;
+let md = `### Interface dans le navigateur : ${BASE}\n\n${liste.length} page(s) vue(s) sur téléphone (390 px, tactile) et ordinateur (1280 px), moteur ${MOTEUR === webkit ? "WebKit (Safari)" : "Chromium"}. `;
 md += lignes.length
   ? `**${lignes.length} défaut(s) distinct(s).**\n\n| Règle | Écran | Élément ou extrait | Où |\n|---|---|---|---|\n` + lignes.map((g) => `| ${g.regle} | ${g.taille} | ${esc(g.element)} | ${pagesTxt(g.pages)} |`).join("\n") + "\n"
   : "Aucun constat.\n";

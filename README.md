@@ -47,6 +47,7 @@ En local (Playwright requis : `npm ci`) :
 ```sh
 node controles/navigateur.mjs --site c-exec
 node controles/navigateur.mjs http://127.0.0.1:8080 --pages /,/offres
+node controles/navigateur.mjs --site c-exec --moteur webkit   # moteur de Safari (npx playwright install webkit)
 ```
 
 Phase 2 : les écrans connectés des apps (Picmi, Cordea, Dashly, Dashroom) ont besoin d'un serveur local et d'un parcours propre à chaque app (modèle : `tools/revue-ux.js` de Dashly).
