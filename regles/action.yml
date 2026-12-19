@@ -1,0 +1,21 @@
+name: Règles communes (socle-qualite)
+description: Vérifie que le bloc « Règles communes » du CLAUDE.md est identique au résumé de socle-qualite. Sans réseau ni IA, une seconde.
+inputs:
+  bloquant:
+    description: "true (défaut) : la PR échoue si le bloc manque ou diverge. false : simple signalement."
+    default: "true"
+  cible:
+    description: Fichier à contrôler, depuis la racine du dépôt.
+    default: CLAUDE.md
+runs:
+  using: composite
+  steps:
+    - name: Règles communes (bloc de CLAUDE.md)
+      shell: bash
+      env:
+        BLOQUANT: ${{ inputs.bloquant }}
+        CIBLE: ${{ inputs.cible }}
+      run: |
+        A=(--cible "$CIBLE")
+        [ "$BLOQUANT" = true ] || A+=(--signalement)
+        node "$GITHUB_ACTION_PATH/../controles/regles-communes.mjs" "${A[@]}"
