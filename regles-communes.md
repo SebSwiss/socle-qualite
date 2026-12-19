@@ -11,6 +11,7 @@ Texte complet et daté : https://github.com/SebSwiss/socle-qualite/blob/main/reg
 
 - **Minutes Actions** (payantes, partagées) : un envoi sur main par lot, `[skip ci]` si rien à publier, tâche programmée au plus une fois par jour, tests lourds à la main, `timeout-minutes` sur chaque job, artefact seulement s'il sert à Seb (7 jours max). Aucun workflow ni tâche programmée nouveaux sans accord de Seb.
 - **Secrets** : 1Password fait foi, GitHub n'en a qu'une copie. Aucun secret dans le code. Ne jamais afficher, demander ni recopier une valeur de secret.
+- **E-mails** : une clé Brevo par projet, en accès restreint et limitée à l'adresse IP du serveur, jamais recopiée d'un dépôt à l'autre. Tout envoi déclenché de l'extérieur passe par un plafond journalier (pause et alerte unique). Aucun appel Brevo depuis GitHub Actions (contrôle « regles »).
 - **Garde-fous** : ne jamais les désactiver ni les assouplir sans accord de Seb. Tout problème trouvé en audit devient un test ou une règle automatique.
 - **Interface** : pas de tiret cadratin, dates jj.mm.aaaa, milliers 1'000, cibles de 44 px sur téléphone (contrôles de `SebSwiss/socle-qualite`).
 - **Audit UI/UX** : skill `audit-ux` avec le profil d'audit du dépôt (`tools/audit/METHODE.md` ou `outils/audit/METHODE.md`). Tout retour de Seb sur un écran devient jurisprudence de la skill ou contrôle automatique.
@@ -48,6 +49,15 @@ Le quota GitHub Actions est payant et partagé entre tous les projets de Seb (d�
 - Exception : une clé de déploiement SSH n'a pas besoin d'être gardée (elle ne protège aucune donnée) ; perdue, on en crée une nouvelle.
 - Ne jamais afficher, demander ni recopier la valeur d'un secret dans une conversation, un fichier du dépôt ou un journal.
 
+## E-mails (règle de Seb du 19.12.2026)
+
+Origine : le 19.12.2026, une alerte Brevo signale un appel depuis une adresse IP inconnue. C'était le job de sauvegarde d'un dépôt qui appelait Brevo depuis GitHub avec la clé d'un autre projet. Rien de compromis, mais une clé partagée et une alerte qui ne pouvait jamais partir.
+- **Une clé Brevo par projet**, nommée comme le projet, enregistrée dans 1Password (coffre du projet) puis copiée dans le secret GitHub du seul dépôt concerné. Jamais la même valeur dans deux dépôts.
+- **Accès restreint** : seulement les ressources que le code appelle (en général « Emails transactionnels » ; « contact » ou « Webhooks » si le code les utilise). Pas d'accès complet. Limite aux adresses IP du serveur.
+- **Plafond journalier** sur tout e-mail déclenché de l'extérieur (formulaire, code ou lien de connexion, liste d'attente) : 50 par jour par défaut, compteur commun (`plafond_jour` en PHP, `plafondJour` en JavaScript). Au-delà : plus d'envoi jusqu'à minuit, une seule alerte au propriétaire, la demande reste enregistrée si elle l'est d'habitude. Jamais de plafond sur un e-mail de sécurité attendu par un tiers (alerte du filet de Cordea, par exemple) : le plafond s'applique à la création, pas à l'alerte.
+- **Pas d'appel Brevo depuis GitHub Actions** : la machine GitHub n'a pas l'adresse IP du serveur. Une alerte d'échec de job passe par l'e-mail d'échec de GitHub (réglage des notifications du compte) ou par le serveur.
+- Contrôle automatique (action `regles` des garde-fous) : appel Brevo dans un workflow, ou code qui envoie des e-mails sans plafond, et la PR échoue (`controles/emails.mjs`).
+
 ## Interface (règles de Seb, contrôlées par ce dépôt)
 
 - Pas de tiret cadratin, dates en jj.mm.aaaa, locale `fr-CH`, milliers 1'000, pas de débordement horizontal, cibles tactiles d'au moins 44 × 44 px sur téléphone.
@@ -62,7 +72,7 @@ Le quota GitHub Actions est payant et partagé entre tous les projets de Seb (d�
 ## Garde-fous (17.12.2026)
 
 - Le workflow « Garde-fous » bloque secrets, failles et dépendances vulnérables : ne jamais le désactiver ni l'assouplir sans accord explicite de Seb.
-- Il vérifie aussi que le bloc « Règles communes » du `CLAUDE.md` est identique au résumé de ce fichier (action `regles`, 19.12.2026).
+- Il vérifie aussi que le bloc « Règles communes » du `CLAUDE.md` est identique au résumé de ce fichier, et la règle « E-mails » (action `regles`, 19.12.2026).
 - Aucun secret dans le code : clés et mots de passe uniquement dans les secrets GitHub ou la config du serveur.
 - Tout problème trouvé en audit devient un test ou une règle automatique, pour ne jamais réauditer le même point.
 

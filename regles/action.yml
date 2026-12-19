@@ -1,5 +1,5 @@
 name: Règles communes (socle-qualite)
-description: Vérifie que le bloc « Règles communes » du CLAUDE.md est identique au résumé de socle-qualite. Sans réseau ni IA, une seconde.
+description: Vérifie que le bloc « Règles communes » du CLAUDE.md est identique au résumé de socle-qualite, et la règle « E-mails » (pas d'appel Brevo depuis GitHub, plafond journalier si le code envoie des e-mails). Sans réseau ni IA, une seconde.
 inputs:
   bloquant:
     description: "true (défaut) : la PR échoue si le bloc manque ou diverge. false : simple signalement."
@@ -19,3 +19,11 @@ runs:
         A=(--cible "$CIBLE")
         [ "$BLOQUANT" = true ] || A+=(--signalement)
         node "$GITHUB_ACTION_PATH/../controles/regles-communes.mjs" "${A[@]}"
+    - name: E-mails (pas d'appel Brevo depuis GitHub, plafond journalier)
+      shell: bash
+      env:
+        BLOQUANT: ${{ inputs.bloquant }}
+      run: |
+        A=()
+        [ "$BLOQUANT" = true ] || A+=(--signalement)
+        node "$GITHUB_ACTION_PATH/../controles/emails.mjs" "${A[@]}"

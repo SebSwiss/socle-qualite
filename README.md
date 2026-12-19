@@ -14,6 +14,7 @@ Dépôt public : il ne contient que des règles génériques, aucun secret ni co
 | Pas de débordement horizontal ni de texte qui sort de son bouton | non | oui |
 | Cibles tactiles d'au moins 44 × 44 px (téléphone) | non | oui |
 | Bloc « Règles communes » de `CLAUDE.md` identique à `regles-communes.md` | oui | non |
+| E-mails : aucun appel Brevo dans un workflow ; plafond journalier présent si le code envoie des e-mails (`controles/emails.mjs`) | oui | non |
 
 Les règles d'interface sont dans `controles/regles.mjs`. Une ligne qui cherche ou retire le tiret (`replace`, `.test`, `includes`, `assert`…) n'est pas signalée. Exception ponctuelle : `qualite-ignore` en fin de ligne.
 Exclus d'office : dépendances, fichiers générés ou minifiés, `tests/`, `docs/`, `outils/`, `tools/`, `methodo/`, `veille/`, `audit/`, `.github/`, README et CLAUDE.md.
